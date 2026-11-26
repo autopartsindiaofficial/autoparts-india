@@ -28,6 +28,13 @@ const SERVICE_PLANS = Object.freeze({
     amountInr: 199,
     description: 'Direct access to total-loss, flood, and accident vehicle salvage alerts.',
   },
+  dealer_pro_299: {
+    id: 'dealer_pro_299',
+    name: 'Annual Pro Dealer Pass',
+    nameHi: 'वार्षिक प्रो डीलर पास',
+    amountInr: 299,
+    description: 'Full 1-year priority access to total-loss vehicles, salvage leads, and verified spare parts dealers.',
+  },
   featured_listing: {
     id: 'featured_listing',
     name: 'Featured Vehicle / Parts Listing',
@@ -118,6 +125,33 @@ app.post(
 );
 
 app.use(express.json({ limit: '16kb' }));
+
+const GITHUB_PAGES_ORIGIN_REGEX = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.github\.io$/i;
+const DEFAULT_ALLOWED_ORIGINS = new Set(['https://autoparts-india.ai.studio']);
+
+function isAllowedCorsOrigin(origin) {
+  if (!origin || typeof origin !== 'string') return false;
+  if (GITHUB_PAGES_ORIGIN_REGEX.test(origin) || DEFAULT_ALLOWED_ORIGINS.has(origin)) return true;
+  const configuredOrigins = (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return configuredOrigins.includes(origin);
+}
+
+app.use('/api/razorpay', (req, res, next) => {
+  const origin = req.get('origin');
+  if (origin && isAllowedCorsOrigin(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  return next();
+});
 
 // Public catalog & configuration status (never exposes RAZORPAY_KEY_SECRET)
 app.get('/api/razorpay/plans', (_req, res) => {
@@ -307,6 +341,10 @@ app.use('/assets', express.static(path.join(__dirname, 'assets')));
 // Fallback for root-level image referenced under assets/ in index.html
 app.get('/assets/accident-damage.png', (_req, res) => {
   res.sendFile(path.join(__dirname, 'accident-damage.png'));
+});
+
+app.get('/favicon.ico', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'favicon.ico'));
 });
 
 app.get('/accident-damage.png', (_req, res) => {

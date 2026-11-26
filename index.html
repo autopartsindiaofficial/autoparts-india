@@ -5,6 +5,8 @@
 <meta name="description" content="AutoParts India — India's marketplace for damaged vehicles and auto parts.">
 <meta property="og:title" content="AutoParts India | भारत का ऑटो पार्ट्स मार्केटप्लेस">
 <meta property="og:description" content="AutoParts India — India's marketplace for damaged vehicles and auto parts.">
+<meta name="razorpay-api-base" content="https://autoparts-india.ai.studio">
+<link rel="icon" href="favicon.ico">
 <title>AutoParts India | भारत का ऑटो पार्ट्स मार्केटप्लेस</title>
 <style>
 :root{--bg:#f5f8fc;--panel:#ffffff;--blue:#1264e8;--blue2:#0b4fbe;--text:#0a1d3a;--muted:#60708a;--line:#dce5f2}
@@ -20,6 +22,7 @@ small{font-weight:700;color:#aebbd0}.section h2 small{font-size:16px;color:var(-
 .plan-card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s;font-family:inherit;width:100%}
 .plan-card:hover{border-color:#9fc0f7}
 .plan-card.active{border-color:var(--blue);background:#f7faff;box-shadow:0 8px 24px rgba(18,100,232,.10)}
+.plan-card.span-full{grid-column:1 / -1}
 .plan-price{font-size:28px;font-weight:900;color:var(--blue);margin:8px 0 6px;letter-spacing:-0.5px}
 .plan-card h3{font-size:17px;margin:6px 0 4px;color:var(--text)}
 .plan-card p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
@@ -96,14 +99,20 @@ small{font-weight:700;color:#aebbd0}.section h2 small{font-size:16px;color:var(-
       <h3>Dealer Access Pass</h3>
       <p>Direct access to total-loss, flood, and accident vehicle salvage alerts.</p>
     </button>
+    <button type="button" class="plan-card" data-plan="dealer_pro_299" data-amount="299">
+      <div class="tag">03 · Popular · 1 Year</div>
+      <div class="plan-price">₹299</div>
+      <h3>Annual Pro Dealer Pass</h3>
+      <p>Full 1-year priority access to total-loss vehicles, salvage leads, and verified spare parts dealers.</p>
+    </button>
     <button type="button" class="plan-card" data-plan="featured_listing" data-amount="499">
-      <div class="tag">03 · Featured</div>
+      <div class="tag">04 · Featured</div>
       <div class="plan-price">₹499</div>
       <h3>Featured Vehicle / Parts Listing</h3>
       <p>Promote your vehicle or spare parts listing to verified buyers across India.</p>
     </button>
-    <button type="button" class="plan-card" data-plan="custom" data-amount="">
-      <div class="tag">04 · Custom</div>
+    <button type="button" class="plan-card span-full" data-plan="custom" data-amount="">
+      <div class="tag">05 · Custom</div>
       <div class="plan-price">Custom ₹</div>
       <h3>Custom Order / Invoice Payment</h3>
       <p>Pay an agreed spare part order or dealer invoice amount directly in INR.</p>
@@ -163,6 +172,10 @@ small{font-weight:700;color:#aebbd0}.section h2 small{font-size:16px;color:var(-
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
 (function () {
+  var apiBaseMeta = document.querySelector('meta[name="razorpay-api-base"]');
+  var configuredBase = (apiBaseMeta && apiBaseMeta.getAttribute('content') || '').trim().replace(/\/+$/, '');
+  var isStaticHost = window.location.hostname.endsWith('.github.io') || window.location.protocol === 'file:';
+  var API_BASE = isStaticHost ? configuredBase : '';
   var selectedPlan = 'inquiry_booking';
   var selectedAmount = 99;
   var selectedTitle = 'Parts & Salvage Inquiry Booking';
@@ -289,7 +302,7 @@ small{font-weight:700;color:#aebbd0}.section h2 small{font-size:16px;color:var(-
     submitBtn.textContent = 'Initializing Razorpay...';
 
     try {
-      var orderRes = await fetch('/api/razorpay/create-order', {
+      var orderRes = await fetch(API_BASE + '/api/razorpay/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -334,7 +347,7 @@ small{font-weight:700;color:#aebbd0}.section h2 small{font-size:16px;color:var(-
         handler: async function (response) {
           submitBtn.textContent = 'Verifying payment...';
           try {
-            var verifyRes = await fetch('/api/razorpay/verify-payment', {
+            var verifyRes = await fetch(API_BASE + '/api/razorpay/verify-payment', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
