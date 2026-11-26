@@ -351,6 +351,17 @@ app.get('/accident-damage.png', (_req, res) => {
   res.sendFile(path.join(__dirname, 'accident-damage.png'));
 });
 
+// Normalize repository path casing variations to match the canonical Razorpay-registered URL
+app.use((req, res, next) => {
+  if (req.method === 'GET' && /^\/auto-parts-india(\/|$)/i.test(req.path) && !req.path.startsWith('/Auto-parts-india/')) {
+    const normalized = req.path.replace(/^\/auto-parts-india\/?/i, '/Auto-parts-india/');
+    const queryIndex = req.originalUrl.indexOf('?');
+    const query = queryIndex >= 0 ? req.originalUrl.slice(queryIndex) : '';
+    return res.redirect(301, normalized + query);
+  }
+  return next();
+});
+
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
